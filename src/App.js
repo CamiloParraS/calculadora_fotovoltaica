@@ -9,6 +9,8 @@ export default function SolarCalculator() {
     costoKwh: 926,
   });
 
+  const [showMonthly, setShowMonthly] = useState(false);
+
   // === CALCULOS ===
   const consumoDiario = data.consumoMensual / 30;
   const potenciaRequerida = consumoDiario / data.hsp;
@@ -19,6 +21,7 @@ export default function SolarCalculator() {
   const costoTotalSistema = paneles * data.costoPorPanel;
   const ahorroMensual = data.consumoMensual * data.costoKwh;
   const ahorroAnual = ahorroMensual * 12;
+  const roiMeses = costoTotalSistema / ahorroMensual;
   const roiAnios = costoTotalSistema / ahorroAnual;
 
   const handleChange = (e) => {
@@ -166,14 +169,48 @@ export default function SolarCalculator() {
 
               {/* Ahorro y ROI */}
               <div className="bg-gradient-to-r from-emerald-500 to-teal-600 p-5 rounded-xl text-white">
-                <p className="text-sm opacity-90">Ahorro Anual Estimado</p>
-                <p className="text-3xl font-bold">
-                  ${ahorroAnual.toLocaleString("es-CO")}
-                </p>
+                <div className="flex items-start gap-4">
+                  <div>
+                    <p className="text-sm opacity-90">
+                      {showMonthly
+                        ? "Ahorro Mensual Estimado"
+                        : "Ahorro Anual Estimado"}
+                    </p>
+                    <p className="text-3xl font-bold">
+                      $
+                      {(showMonthly
+                        ? ahorroMensual
+                        : ahorroAnual
+                      ).toLocaleString("es-CO")}
+                    </p>
+                  </div>
+
+                  <div className="ml-auto inline-flex rounded bg-white/10 p-1">
+                    <button
+                      onClick={() => setShowMonthly(true)}
+                      className={`px-3 py-1 rounded ${showMonthly ? "bg-white text-teal-700" : "text-white/70"}`}
+                    >
+                      Mensual
+                    </button>
+                    <button
+                      onClick={() => setShowMonthly(false)}
+                      className={`ml-2 px-3 py-1 rounded ${!showMonthly ? "bg-white text-teal-700" : "text-white/70"}`}
+                    >
+                      Anual
+                    </button>
+                  </div>
+                </div>
+
                 <div className="mt-3 pt-3 border-t border-white/30">
                   <p className="text-sm opacity-90">Retorno de Inversión</p>
                   <p className="text-2xl font-bold">
-                    {roiAnios > 0 ? roiAnios.toFixed(1) : "—"} años
+                    {showMonthly
+                      ? roiMeses > 0
+                        ? roiMeses.toFixed(1) + " meses"
+                        : "—"
+                      : roiAnios > 0
+                        ? roiAnios.toFixed(1) + " años"
+                        : "—"}
                   </p>
                 </div>
               </div>
